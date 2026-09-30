@@ -49,6 +49,7 @@
             $query = "INSERT INTO users (google_id, email, full_name, role, last_login, picture) 
                     VALUES (?, ?, ?, ?, NOW(), ?)
                     ON DUPLICATE KEY UPDATE 
+                        google_id = VALUES(google_id),
                         email = VALUES(email), 
                         full_name = VALUES(full_name),
                         role = VALUES(role),

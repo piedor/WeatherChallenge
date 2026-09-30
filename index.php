@@ -384,5 +384,42 @@
         </script>
 
         <script src="./assets/js/main.js?v=2"></script>
+
+        <script>
+            const VAPID_PUBLIC = 'BMQaNjYfTCKgD4sphlpmUUmjCZTvc5T38o-MOv9cWQ_Wxjkvdd_5d8kPIb38uo4EOS9PZspIURvjF3kiY4-FRF0';
+
+            async function registerPush() {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+                const reg = await navigator.serviceWorker.ready;
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') return;
+
+                const subscription = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
+                });
+
+                const sub = subscription.toJSON();
+                await fetch('save_subscription.php', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        endpoint: sub.endpoint,
+                        p256dh:   sub.keys.p256dh,
+                        auth:     sub.keys.auth
+                    }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+
+            function urlBase64ToUint8Array(base64String) {
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+            }
+
+            window.addEventListener('load', registerPush);
+        </script>
+
     </body>
 </html>
